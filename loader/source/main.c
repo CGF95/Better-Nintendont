@@ -1555,7 +1555,15 @@ int main(int argc, char **argv)
 					ncfg->MemCardBlocks = 0;
 				}
 			}
-			
+			// Position-independent flags, after the positional ones above.
+			int a;
+			for(a = 2; a < argc; a++) {
+				if(strcmp("--gzsd", argv[a]) == 0)
+					ncfg->Config |= NIN_CFG_GZ_SD_CARD;
+				else if(strcmp("--debugger", argv[a]) == 0)
+					ncfg->Config |= NIN_CFG_DEBUGGER;
+			}
+
 			ncfg->Config |= NIN_CFG_ARCADE_MODE;
 			ncfg->Config |= NIN_CFG_REMLIMIT;
 			ncfg->Config |= NIN_CFG_AUTO_BOOT;

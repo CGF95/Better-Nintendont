@@ -54,6 +54,7 @@ enum ninconfigbitpos
 	NIN_CFG_BIT_ARCADE_MODE = (16),
 	NIN_CFG_BIT_CC_RUMBLE	= (17),
 	NIN_CFG_BIT_SKIP_IPL	= (18),
+	NIN_CFG_BIT_GZ_SD_CARD	= (20),
 
 	// Internal kernel settings.
 	NIN_CFG_BIT_MC_SLOTB	= (31),	// Slot B image is loaded
@@ -82,6 +83,7 @@ enum ninconfig
 	NIN_CFG_ARCADE_MODE	= (1<<NIN_CFG_BIT_ARCADE_MODE),
 	NIN_CFG_CC_RUMBLE	= (1<<NIN_CFG_BIT_CC_RUMBLE),
 	NIN_CFG_SKIP_IPL	= (1<<NIN_CFG_BIT_SKIP_IPL),
+	NIN_CFG_GZ_SD_CARD	= (1<<NIN_CFG_BIT_GZ_SD_CARD),
 
 	NIN_CFG_MC_SLOTB	= (1<<NIN_CFG_BIT_MC_SLOTB),
 };

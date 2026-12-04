@@ -379,6 +379,28 @@ int _main( int argc, char *argv[] )
 		SDisInit = 1;  // Looks okay after threading fix
 	dbgprintf("Game path: %s\r\n", ConfigGetGamePath());
 
+	// Capture the config the kernel sees now that ConfigInit has loaded it.
+	// Note: 0x93004xxx is a PPC-only alias; reading it from the ARM data
+	// aborts and hangs the boot, so only the physical address is used.
+	write32(0x13026714, read32(0x13004008));
+	write32(0x13026718, read32(0x13004000));
+	write32(0x1302671C, 0);
+	write32(0x13026720, 0);
+	sync_after_write((void*)0x13026714, 16);
+
+	// Initialize SD card access for ROM hacks (also when the game is loaded from USB).
+	if( ConfigGetConfig(NIN_CFG_GZ_SD_CARD) )
+	{
+		write32(0x13026700, 0x11111111);
+		sync_after_write((void*)0x13026700, 4);
+		SDIF_Init();
+	}
+	else
+	{
+		write32(0x13026700, 0x00000000);
+		sync_after_write((void*)0x13026700, 4);
+	}
+
 	BootStatus(8, s_size, s_cnt);
 
 	memset32((void*)RESET_STATUS, 0, 0x20);
@@ -788,6 +810,8 @@ int _main( int argc, char *argv[] )
 		#endif
 		StreamUpdateRegisters();
 		CheckOSReport();
+		if( ConfigGetConfig(NIN_CFG_GZ_SD_CARD) )
+			SDIF_Poll();
 		if(GCNCard_CheckChanges())
 		{
 			Now = read32(HW_TIMER);

@@ -41,6 +41,13 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include "usbstorage.h"
 
 #include "ff_utf8.h"
+/* Copy verification for the savestate read-corruption investigation.
+   dbgprintf is compiled out in this file (DI.c is on debug.h's exclusion
+   list), so take the real symbol under another name -- the whole point is
+   to report, and it must not depend on DEBUG_DI. */
+#define DI_VERIFY_COPY 0
+extern int dicopylog(const char *fmt, ...) __asm__("dbgprintf");
+
 static u8 DummyBuffer[0x1000] __attribute__((aligned(32)));
 extern u32 s_cnt;
 
@@ -896,7 +903,43 @@ u32 DIReadThread(void *arg)
 						u32 pos31A0 = 0x31A0 - ((u32)di_dest + Offset);
 						Patch31A0Backup = read32((u32)di_src + pos31A0);
 					}
-					memcpy( di_dest + Offset, di_src, Length > di_length ? di_length : Length );
+					/* Clamp against what is LEFT, not against the total.
+					 *
+					 * The readers take Length by pointer and may change it:
+					 * ISORead grows a sub-32KB read to >=64KB for its preload
+					 * guess, and clamps to DI_READ_BUFFER_LENGTH when the
+					 * cache is off. Comparing the returned Length against
+					 * di_length instead of the remaining di_length - Offset
+					 * lets a late iteration copy past the end of the caller's
+					 * buffer, and lets Offset advance by more than was
+					 * actually consumed. Only bites on multi-iteration reads,
+					 * which is why it survives normal play and shows up on
+					 * large archive loads. */
+					{
+						u32 remaining = di_length - Offset;
+						u32 n = Length > remaining ? remaining : Length;
+						memcpy( di_dest + Offset, di_src, n );
+#if DI_VERIFY_COPY
+						/* The reader already shows it returns the same bytes twice, so
+						   if what the game ends up with is still wrong, the damage has
+						   to happen at or after this copy. Compare both ends of what was
+						   just written -- cheap, and enough to catch a copy that lands
+						   short, long, or somewhere else entirely. */
+						{
+							u32 k, bad = 0;
+							u32 head = n < 64 ? n : 64;
+							for (k = 0; k < head; ++k)
+								if (di_dest[Offset + k] != di_src[k]) { bad = 1; break; }
+							if (!bad && n > 64)
+								for (k = n - 64; k < n; ++k)
+									if (di_dest[Offset + k] != di_src[k]) { bad = 1; break; }
+							if (bad)
+								dicopylog("DI: COPY MISMATCH dest=%p src=%p n=%u at +%u\r\n",
+									di_dest + Offset, di_src, n, k);
+						}
+#endif
+					}
+
 				}
 				if(di_msg->ioctl.command == 0)
 				{

@@ -196,7 +196,7 @@ enum
 	TRI_VS4,
 	TRI_YAK,
 	TRI_SB,
-} TRIGames;
+};
 
 typedef struct
 {
