@@ -492,6 +492,18 @@ static void app_loadgameconfig(u8 *tempgameconf, u32 tempgameconfsize)
 							}
 						}
 					}
+					if (strncasecmp("gzSD", parsebuffer, strlen(parsebuffer)) == 0 && strlen(parsebuffer) == 4)
+					{
+						ret = sscanf((char *)tempgameconf + i, "( %x ", (unsigned int *)&codeval);
+						if (ret == 1)
+						{
+							// 1 enables twwgz SD access, 0 disables it even if --gzsd was passed
+							if(codeval > 0)
+								ncfg->Config |= NIN_CFG_GZ_SD_CARD;
+							else
+								ncfg->Config &= ~NIN_CFG_GZ_SD_CARD;
+						}
+					}
 					if (strncasecmp("iplJingle", parsebuffer, strlen(parsebuffer)) == 0 && strlen(parsebuffer) == 9)
 					{
 						ret = sscanf((char *)tempgameconf + i, "( %x ", (unsigned int *)&codeval);
@@ -1562,6 +1574,8 @@ int main(int argc, char **argv)
 					ncfg->Config |= NIN_CFG_GZ_SD_CARD;
 				else if(strcmp("--debugger", argv[a]) == 0)
 					ncfg->Config |= NIN_CFG_DEBUGGER;
+				else if(strcmp("--nativesi", argv[a]) == 0)
+					ncfg->Config |= NIN_CFG_NATIVE_SI;
 			}
 
 			ncfg->Config |= NIN_CFG_ARCADE_MODE;

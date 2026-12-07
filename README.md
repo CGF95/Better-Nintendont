@@ -48,7 +48,7 @@ For the GameCube main menu it's /apps/gc_devo/ipl.bin, same goes for segaboot.bi
 
 The loader.dol you can get from the "Releases" tab on this page can be placed on your SD card or USB device, use an app like USB Loader GX to set it as the main GameCube loader, and then launch a game.
 
-You can't load games from the internal interface itself, but you can specify an argument in the meta.xml, like: "usb:/games/Sonic Riders [GXEE8P]/game.iso" to autoboot a game, see the release pack for another example. Don't try renaming it to boot.dol without an argument in the meta.xml, otherwise it will just exit.
+You can't load games from the internal interface itself, but you can specify an argument in the meta.xml, like: "usb:/games/Sonic Riders [GXEE8P]/game.iso" to autoboot a game, see the release pack for another example. Optional flags after the path: --gzsd (twwgz SD card), --debugger, --nativesi (Native Controls). Don't try renaming it to boot.dol without an argument in the meta.xml, otherwise it will just exit.
 
 If you specify an invalid path, it will let you know by showing it on the screen.
 
@@ -78,6 +78,7 @@ The following functions are possible:
 * "noLoadStub" = Launches the System Menu on exit, needed for the playlog.
 * "writePlaylog" = If the arguments are ( 1, 0 , 0 ) it will use the opening.bnr title.
 * "hexPlaylog" = You can supply the title via hex codes, allowing more control of characters.
+* "gzSD" = 1 enables the twwgz SD card interface, 0 turns it off even if --gzsd was passed.
 
 Look at the included patch.txt for more examples, if you put a patch.txt file in the apps/gc_devo/ folder it will affect every game unless they already have their own specific patch.txt file.
 
