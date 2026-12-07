@@ -160,6 +160,8 @@ typedef struct _sdifcommand
 	vu32 result;	/* 0 = success, non-zero = error */
 	char path[SDIF_PATH_LEN];	/* null-terminated SD path, e.g. "/twwgz/settings.bin" */
 
+	/* SD read health counters; appended last so older PPC builds keep their offsets. */
+	vu32 sdRecovered;	/* reads that needed a retry and got there */
 	vu32 sdFailed;		/* reads that failed every attempt */
 } SDIFCommand;
 
